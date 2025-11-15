@@ -40,6 +40,20 @@ class NumberToWordsConverter
         
         $words = [];
         
+        // Handle billions
+        if ($number >= 1000000000) {
+            $billions = (int) floor($number / 1000000000);
+            $words[] = self::convertToEnglish($billions) . ' billion';
+            $number %= 1000000000;
+        }
+        
+        // Handle millions
+        if ($number >= 1000000) {
+            $millions = (int) floor($number / 1000000);
+            $words[] = self::convertToEnglish($millions) . ' million';
+            $number %= 1000000;
+        }
+        
         // Handle thousands
         if ($number >= 1000) {
             $thousands = (int) floor($number / 1000);
@@ -87,7 +101,23 @@ class NumberToWordsConverter
         
         $words = [];
         
-        // Handle thousands (always masculine)
+        // Handle billions (миллиард) - always masculine
+        if ($number >= 1000000000) {
+            $billions = (int) floor($number / 1000000000);
+            $billionsWord = self::convertToRussianBillions($billions);
+            $words[] = $billionsWord;
+            $number %= 1000000000;
+        }
+        
+        // Handle millions (миллион) - always masculine
+        if ($number >= 1000000) {
+            $millions = (int) floor($number / 1000000);
+            $millionsWord = self::convertToRussianMillions($millions);
+            $words[] = $millionsWord;
+            $number %= 1000000;
+        }
+        
+        // Handle thousands (тысяча) - always feminine
         if ($number >= 1000) {
             $thousands = (int) floor($number / 1000);
             $thousandsWord = self::convertToRussianThousands($thousands);
@@ -241,13 +271,14 @@ class NumberToWordsConverter
     }
     
     /**
-     * Convert thousands with proper pluralization
+     * Convert thousands with proper pluralization (feminine)
      */
     private static function convertToRussianThousands(int $number): string
     {
-        $thousandsBase = self::convertToRussian($number);
+        // For thousands, use feminine gender
+        $thousandsBase = self::convertToRussian($number, 'f');
         
-        // Determine the form of "тысяча"
+        // Determine the form of "тысяча" (feminine)
         $mod10 = $number % 10;
         $mod100 = $number % 100;
         
@@ -261,6 +292,54 @@ class NumberToWordsConverter
         }
         
         return $thousandsBase . ' ' . $thousandForm;
+    }
+    
+    /**
+     * Convert millions with proper pluralization (masculine)
+     */
+    private static function convertToRussianMillions(int $number): string
+    {
+        // For millions, use masculine gender
+        $millionsBase = self::convertToRussian($number, 'm');
+        
+        // Determine the form of "миллион" (masculine)
+        $mod10 = $number % 10;
+        $mod100 = $number % 100;
+        
+        $millionForm = 'миллионов';
+        if ($mod100 >= 11 && $mod100 <= 19) {
+            $millionForm = 'миллионов';
+        } elseif ($mod10 === 1) {
+            $millionForm = 'миллион';
+        } elseif ($mod10 >= 2 && $mod10 <= 4) {
+            $millionForm = 'миллиона';
+        }
+        
+        return $millionsBase . ' ' . $millionForm;
+    }
+    
+    /**
+     * Convert billions with proper pluralization (masculine)
+     */
+    private static function convertToRussianBillions(int $number): string
+    {
+        // For billions, use masculine gender
+        $billionsBase = self::convertToRussian($number, 'm');
+        
+        // Determine the form of "миллиард" (masculine)
+        $mod10 = $number % 10;
+        $mod100 = $number % 100;
+        
+        $billionForm = 'миллиардов';
+        if ($mod100 >= 11 && $mod100 <= 19) {
+            $billionForm = 'миллиардов';
+        } elseif ($mod10 === 1) {
+            $billionForm = 'миллиард';
+        } elseif ($mod10 >= 2 && $mod10 <= 4) {
+            $billionForm = 'миллиарда';
+        }
+        
+        return $billionsBase . ' ' . $billionForm;
     }
 }
 
